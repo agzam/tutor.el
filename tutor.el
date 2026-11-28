@@ -17,7 +17,10 @@
 
 ;;; Commentary:
 
-;; TODO: describe the package here.
+;; El tutor explains a text the way a teacher says it aloud, in the
+;; language you are learning.  Select a text and run M-x tutor: pick the
+;; language and a gptel model, then explain the selection, or have it
+;; translated into that language first.
 
 ;;; Code:
 

@@ -1,28 +1,89 @@
 #+title: tutor.el
 
-TODO: describe the package.
+[[https://github.com/agzam/tutor.el/actions/workflows/run-tests.yml][https://github.com/agzam/tutor.el/actions/workflows/run-tests.yml/badge.svg]]
 
-* Installation
+El tutor. Select a text in the language you are learning, and a model explains it the way a teacher says it aloud.
 
-** From source
+#+begin_quote
+Las fuertes lluvias continuarán este viernes en gran parte de Nueva Inglaterra debido a las tormentas costeras, mientras que otras regiones del país también registrarán condiciones invernales.
 
-#+begin_src elisp
-(use-package tutor
-  :vc (:url "https://github.com/agzam/tutor.el"))
-#+end_src
+La idea es esta. El viernes va a seguir lloviendo mucho en una zona grande del noreste de Estados Unidos, por culpa de tormentas cerca del mar. Y en otras zonas del país va a hacer un tiempo de invierno.
 
-** Manual
+Primero, mira las palabras continuarán y registrarán. Son verbos en futuro. El futuro se forma con el verbo completo, continuar o registrar, y una terminación. Aquí la terminación es a con acento y la letra ene. ...
+#+end_quote
 
-Clone the repository and add to load-path:
-
-#+begin_src elisp
-(add-to-list 'load-path "/path/to/tutor.el")
-(require 'tutor)
-#+end_src
+A lesson is plain paragraphs in the language itself, no harder than the text and never above CEFR level B2. It reads each sentence, says its idea in simpler words, then explains the two to four points a learner needs most. It is meant for the ear: no markup, no symbols, no other language, so that a text-to-speech engine can read it as it is.
 
 * Usage
 
-TODO: usage instructions.
+Select a text and run =M-x tutor=.
+
+| key   | what it does                                                             |
+|-------+--------------------------------------------------------------------------|
+| =l=   | pick the language: Spanish at first, and any language can be typed       |
+| =m=   | pick the model that writes the lessons                                   |
+| =RET= | explain the selection, a text in that language                           |
+| =t=   | translate the selection into that language, then explain the translation |
+
+The lesson streams into a buffer of its own, one per language and model, so the lessons of two models on the same text sit side by side. =q= closes it. Killing the buffer stops a lesson that is still being written.
+
+=tutor-explain= and =tutor-translate= are commands too, for keys of your own. They use the language and the model the menu has.
+
+* Translation
+
+=t= is for a text in another language: an English article you would rather learn from in Spanish. The model translates it the way a native writer would put it, and then teaches its own translation. The lesson does not quote the original.
+
+* Models
+
+tutor.el reaches a model through [[https://github.com/karthink/gptel][gptel]], so it needs a gptel backend that works. The model picked in the menu is kept apart from the one your gptel chats use. It starts as a copy of that one, and a pick lasts for the session. To fix it in your config:
+
+#+begin_src emacs-lisp
+(with-eval-after-load 'tutor
+  (setq tutor-backend (gptel-get-backend "Claude")    ; the name of a backend
+        tutor-model 'claude-sonnet-4-5-20250929))     ; one of its models
+#+end_src
+
+A lesson is only as right as the model that writes it. In a small test on Spanish a mid-size model was nearly clean, a smaller one stated something false in two lessons out of three, and a small local model got the grammar wrong outright.
+
+* Languages
+
+Spanish lessons come with notes of their own: neutral Latin American Spanish, the Spanish names of the grammar terms, and a sample of the teacher's voice. Every other language works from the general prompt. =tutor-language-notes= takes notes for more languages.
+
+* Installation
+
+It needs Emacs 29.1 or newer and gptel 0.9.9 or newer.
+
+#+begin_src emacs-lisp
+;; Emacs 30 and newer
+(use-package tutor
+  :vc (:url "https://github.com/agzam/tutor.el" :rev :newest))
+
+;; Emacs 29
+(package-vc-install "https://github.com/agzam/tutor.el")
+#+end_src
+
+* Customization
+
+| variable                 | what it holds                             |
+|--------------------------+-------------------------------------------|
+| =tutor-language=         | the language taught, ="Spanish"= at first |
+| =tutor-languages=        | the languages the menu offers             |
+| =tutor-language-notes=   | prompt notes that only one language needs |
+| =tutor-prompt=           | the prompt of a lesson                    |
+| =tutor-lesson-task=      | what the prompt asks for on =RET=         |
+| =tutor-translation-task= | what the prompt asks for on =t=           |
+
+* Development
+
+#+begin_src sh
+make deps           # buttercup, gptel, package-lint
+make test           # unit tests
+make lint           # package-lint
+make checkdoc
+make check-compile
+make melpazoid      # the checks a MELPA reviewer runs
+make sandbox        # emacs -Q with tutor loaded
+#+end_src
 
 * License
 
